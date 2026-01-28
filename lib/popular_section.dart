@@ -23,42 +23,43 @@ class Popular {
   });
 }
 
-class PopularSection extends StatefulWidget {
+class PopularSection extends StatelessWidget {
   final List<Popular> popular;
+  final List<FoodItem> favouriteItems;
+  final Function(FoodItem) onFavouriteToggle;
 
-  const PopularSection({super.key, required this.popular});
+  const PopularSection({
+    super.key,
+    required this.popular,
+    required this.favouriteItems,
+    required this.onFavouriteToggle,
+  });
 
-  @override
-  State<PopularSection> createState() => _PopularSectionState();
-}
-
-class _PopularSectionState extends State<PopularSection> {
-  final List<int> _favoriteIndexes = [];
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      scrollDirection: Axis.vertical,
-      itemCount: widget.popular.length,
+      itemCount: popular.length,
       itemBuilder: (context, index) {
-        final item = widget.popular[index];
-        final isFavorited = _favoriteIndexes.contains(index);
+        final item = popular[index];
+        final foodItem = FoodItem(
+          title: item.title,
+          image: item.image,
+          level: item.level,
+          duration: item.duration,
+          category: item.category,
+          kcal: item.kcal,
+          color: item.color,
+        );
+        final isFavorited = favouriteItems.any((fav) => fav.title == item.title);
 
         return InkWell(
           onTap: () {
-            final food = FoodItem(
-              title: item.title,
-              image: item.image,
-              level: item.level,
-              duration: item.duration,
-              category: item.category,
-              kcal: item.kcal,
-            );
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => DetailPage(food: food),
+                builder: (context) => DetailPage(food: foodItem),
               ),
             );
           },
@@ -78,7 +79,6 @@ class _PopularSectionState extends State<PopularSection> {
             ),
             child: Row(
               children: [
-                // IMAGE (LEFT)
                 Container(
                   width: 60,
                   height: 60,
@@ -88,10 +88,7 @@ class _PopularSectionState extends State<PopularSection> {
                   ),
                   child: SvgPicture.asset(item.image),
                 ),
-
                 const SizedBox(width: 12),
-
-                // TEXT (RIGHT)
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -105,7 +102,7 @@ class _PopularSectionState extends State<PopularSection> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        "${item.level} | ${item.duration} | ${item.kcal}",
+                        '${item.level} | ${item.duration} | ${item.kcal}',
                         style: const TextStyle(
                           fontSize: 13,
                           color: Colors.grey,
@@ -115,18 +112,10 @@ class _PopularSectionState extends State<PopularSection> {
                   ),
                 ),
                 IconButton(
-                  onPressed: () {
-                    setState(() {
-                      if (isFavorited) {
-                        _favoriteIndexes.remove(index);
-                      } else {
-                        _favoriteIndexes.add(index);
-                      }
-                    });
-                  },
+                  onPressed: () => onFavouriteToggle(foodItem),
                   icon: Icon(
                     isFavorited ? Icons.favorite : Icons.favorite_border,
-                    color: Colors.red,
+                    color: isFavorited ? Colors.red : Colors.grey,
                     size: 24,
                   ),
                 )

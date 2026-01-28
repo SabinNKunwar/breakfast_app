@@ -1,4 +1,5 @@
 import 'package:button_app/category_section.dart';
+import 'package:button_app/food_item.dart';
 import 'package:button_app/popular_section.dart';
 import 'package:button_app/recommendation_section.dart';
 import 'package:flutter/material.dart';
@@ -6,18 +7,23 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 // This is the main widget for the Home Page screen.
 class HomePage extends StatefulWidget {
+  final List<FoodItem> favouriteItems;
+  final ValueChanged<FoodItem> onFavouriteToggle;
   // Constructor for the HomePage.
-  const HomePage({super.key});
+  const HomePage(
+      {super.key,
+      required this.favouriteItems,
+      required this.onFavouriteToggle});
   @override
-  State<HomePage>createState() => _HomePageState();
+  State<HomePage> createState() => _HomePageState();
 }
-  class _HomePageState extends State<HomePage> {
 
+class _HomePageState extends State<HomePage> {
   // A static list of breakfast categories that will be displayed on the screen.
   static const List<BreakfastCategory> categories = [
     BreakfastCategory(
       name: 'Pie',
-        image: 'assets/picture/pie.svg',
+      image: 'assets/picture/pie.svg',
       color: Color(0xff9DCEFF),
     ),
     BreakfastCategory(
@@ -119,15 +125,16 @@ class HomePage extends StatefulWidget {
   // The build method is called by Flutter to construct the widget's UI.
   @override
   Widget build(BuildContext context) {
-
     final filteredRecommendations = recommendations.where((item) {
-      final matchesCategory = _selectedCategory == 'All' || item.category == _selectedCategory;
+      final matchesCategory =
+          _selectedCategory == 'All' || item.category == _selectedCategory;
       final matchesSearch = item.title.toLowerCase().contains(_searchTerm);
       return matchesCategory && matchesSearch;
     }).toList();
 
     final filteredPopular = popular.where((item) {
-      final matchesCategory = _selectedCategory == 'All' || item.category == _selectedCategory;
+      final matchesCategory =
+          _selectedCategory == 'All' || item.category == _selectedCategory;
       final matchesSearch = item.title.toLowerCase().contains(_searchTerm);
       return matchesCategory && matchesSearch;
     }).toList();
@@ -180,7 +187,8 @@ class HomePage extends StatefulWidget {
       // The primary content of the Scaffold.
       body: SingleChildScrollView(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start, // Aligns children to the start of the horizontal axis.
+          crossAxisAlignment:
+              CrossAxisAlignment.start, // Aligns children to the start of the horizontal axis.
           children: [
             // Padding for the search bar container.
             Padding(
@@ -197,14 +205,15 @@ class HomePage extends StatefulWidget {
                   decoration: InputDecoration(
                     hintText: 'Search Pancake',
                     border: InputBorder.none, // Removes the default border.
-                    prefixIcon: const Icon(Icons.search, color: Colors.grey), // Icon at the beginning of the TextField.
-                    contentPadding:
-                        const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+                    prefixIcon:
+                        const Icon(Icons.search, color: Colors.grey), // Icon at the beginning of the TextField.
+                    contentPadding: const EdgeInsets.symmetric(
+                        vertical: 10, horizontal: 10),
                     // Icon at the end of the TextField.
                     suffixIcon: IconButton(
                       onPressed: () {
                         setState(() {
-                          _searchTerm ='';
+                          _searchTerm = '';
                         });
                       },
                       icon: SvgPicture.asset(
@@ -218,13 +227,11 @@ class HomePage extends StatefulWidget {
                       ),
                     ),
                   ),
-                  onChanged: (value){
-
+                  onChanged: (value) {
                     setState(() {
                       _searchTerm = value.toLowerCase();
                     });
                   },
-
                 ),
               ),
             ),
@@ -247,7 +254,7 @@ class HomePage extends StatefulWidget {
             // This custom widget displays the horizontal list of breakfast categories.
             CategorySection(
               categories: categories,
-              selectedCategory:_selectedCategory,
+              selectedCategory: _selectedCategory,
               onCategorySelected: (category) {
                 setState(() {
                   if (_selectedCategory == category) {
@@ -276,22 +283,38 @@ class HomePage extends StatefulWidget {
             // This custom widget displays the horizontal list of diet recommendations.
             RecommendationSection(recommendations: filteredRecommendations),
 
-
             // Title for the popular section.
             const Padding(
               padding: EdgeInsets.only(left: 12, top: 20, right: 12),
-              child: Text(
-                'Popular',
-                style: TextStyle(
-                  color: Colors.black,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Popular',
+                    style: TextStyle(
+                      color: Colors.black,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    'See all',
+                    style: TextStyle(
+                      color: Colors.blue,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 15),
             // This custom widget displays the vertical list of popular items.
-            PopularSection(popular: filteredPopular),
+            PopularSection(
+              popular: filteredPopular,
+              favouriteItems: widget.favouriteItems,
+              onFavouriteToggle: widget.onFavouriteToggle,
+            ),
           ],
         ),
       ),
